@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <net.mehrzad.protosms.ui.views.SmsAddressEditView
+        android:id="@+id/sms_addr_edit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/sms_mwi_kind_spinner"
+        android:text="@string/sms_mwi_kind"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+    <Spinner
+        android:id="@+id/sms_mwi_kind_spinner"
+        style="@style/Widget.AppCompat.Spinner.Underlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:listitem="@layout/support_simple_spinner_dropdown_item" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/sms_mwi_active_switch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:text="@string/sms_mwi_active"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label"
+        android:textColor="?android:textColorSecondary" />
+
+    <TextView
+        android:id="@+id/sms_mwi_active_description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="5dp"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:textColor="?android:textColorSecondary"
+        tools:text="@string/sms_mwi_active_description" />
+
+    <CheckBox
+        android:id="@+id/sms_delivery_checkbox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:text="@string/sms_req_delivery_status"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label"
+        android:textColor="?android:textColorSecondary" />
+</merge>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <net.mehrzad.protosms.ui.views.SmsAddressEditView
+        android:id="@+id/sms_addr_edit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/mms_from"
+        android:text="@string/sms_mms_from"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+    <EditText
+        android:id="@+id/mms_from"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_optional"
+        android:imeOptions="actionNext"
+        android:importantForAutofill="no"
+        android:inputType="textEmailAddress"
+        android:singleLine="true"
+        tools:ignore="LabelFor" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/mms_subject"
+        android:text="@string/sms_mms_subject"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+    <EditText
+        android:id="@+id/mms_subject"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_optional"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:singleLine="true"
+        tools:ignore="LabelFor" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/mms_expiry_seconds"
+        android:text="@string/sms_mms_expiry"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+    <EditText
+        android:id="@+id/mms_expiry_seconds"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:singleLine="true" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/mms_content_location"
+        android:text="@string/sms_mms_content_location"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+    <EditText
+        android:id="@+id/mms_content_location"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionNext"
+        android:importantForAutofill="no"
+        android:inputType="textUri"
+        android:singleLine="true" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/mms_message_size"
+        android:text="@string/sms_mms_message_size"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+    <EditText
+        android:id="@+id/mms_message_size"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:singleLine="true" />
+
+    <TextView
+        android:id="@+id/mms_notification_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sms_mms_notification_too_long"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:visibility="gone" />
+
+    <CheckBox
+        android:id="@+id/sms_delivery_checkbox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:text="@string/sms_req_delivery_status"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label"
+        android:textColor="?android:textColorSecondary" />
+</merge>

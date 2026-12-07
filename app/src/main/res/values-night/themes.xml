@@ -1,0 +1,6 @@
+<resources>
+
+    <style name="Base.Theme.ProtoSMS" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorAccent">@color/sandstone_a200</item>
+    </style>
+</resources>

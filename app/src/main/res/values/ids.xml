@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="input_flash_sms" type="id" />
+    <item name="input_raw_sms" type="id" />
+    <item name="input_ping_sms" type="id" />
+    <item name="input_mwi_sms" type="id" />
+    <item name="input_mms_notification" type="id" />
+    <item name="input_wap_push" type="id" />
+    <item name="input_replace_sms" type="id" />
+</resources>

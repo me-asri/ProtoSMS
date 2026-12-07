@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="deep_red">#B00020</color>
+
+    <color name="sandstone_50">#FAF3EE</color>
+    <color name="sandstone_100">#EED8CE</color>
+    <color name="sandstone_200">#E2B99D</color>
+    <color name="sandstone_300">#D89A6B</color>
+    <color name="sandstone_400">#CD8353</color>
+    <color name="sandstone_500">#C76D38</color> <!-- Base -->
+    <color name="sandstone_600">#B45F31</color>
+    <color name="sandstone_700">#A4532B</color>
+    <color name="sandstone_800">#914624</color>
+    <color name="sandstone_900">#773720</color>
+
+    <color name="sandstone_a100">#FFCB99</color>
+    <color name="sandstone_a200">#FFB263</color>
+    <color name="sandstone_a400">#E68D24</color>
+    <color name="sandstone_a700">#B3681B</color>
+</resources>

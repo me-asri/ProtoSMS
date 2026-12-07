@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tool="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/appbar"
+        layout="@layout/appbar" />
+
+    <ScrollView
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/input_card_margin"
+                android:layout_marginTop="@dimen/input_card_margin"
+                android:theme="@style/ThemeOverlay.ProtoSMS.OnPrimary"
+                app:cardBackgroundColor="?attr/colorPrimary"
+                app:cardCornerRadius="@dimen/input_card_corner_radius"
+                app:cardElevation="@dimen/input_card_elevation">
+
+                <Spinner
+                    android:id="@+id/sms_type_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tool:listitem="@layout/support_simple_spinner_dropdown_item" />
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/input_card_margin"
+                app:cardCornerRadius="@dimen/input_card_corner_radius"
+                app:cardElevation="@dimen/input_card_elevation">
+
+                <Spinner
+                    android:id="@+id/sim_slot_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tool:listitem="@layout/support_simple_spinner_dropdown_item" />
+            </androidx.cardview.widget.CardView>
+
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/input_card_margin"
+                android:layout_marginBottom="@dimen/input_form_card_bottom_margin"
+                app:cardCornerRadius="@dimen/input_card_corner_radius"
+                app:cardElevation="@dimen/input_card_elevation" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="toolbar_elevation">8dp</dimen>
+    <dimen name="status_card_margin">8dp</dimen>
+    <dimen name="status_card_padding">16dp</dimen>
+    <dimen name="status_card_corner_radius">8dp</dimen>
+    <dimen name="status_card_elevation">4dp</dimen>
+    <dimen name="status_divider_width">24dp</dimen>
+    <dimen name="status_divider_height">2dp</dimen>
+    <dimen name="sms_card_margin">8dp</dimen>
+    <dimen name="sms_card_padding">8dp</dimen>
+    <dimen name="sms_card_corner_radius">8dp</dimen>
+    <dimen name="sms_card_elevation">4dp</dimen>
+    <dimen name="sms_details_divider_height">1dp</dimen>
+    <dimen name="sms_details_divider_margin">4dp</dimen>
+    <dimen name="compose_content_padding">16dp</dimen>
+    <dimen name="input_card_margin">8dp</dimen>
+    <dimen name="input_form_card_bottom_margin">16dp</dimen>
+    <dimen name="input_card_padding">8dp</dimen>
+    <dimen name="input_card_corner_radius">8dp</dimen>
+    <dimen name="input_card_elevation">4dp</dimen>
+    <dimen name="sms_body_min_height">150dp</dimen>
+    <dimen name="img_button_padding">8dp</dimen>
+</resources>

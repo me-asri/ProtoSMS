@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <net.mehrzad.protosms.ui.views.SmsAddressEditView
+        android:id="@+id/sms_addr_edit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <net.mehrzad.protosms.ui.views.SmsBodyEditView
+        android:id="@+id/sms_body_edit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <CheckBox
+        android:id="@+id/sms_delivery_checkbox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sms_req_delivery_status"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label"
+        android:textColor="?android:textColorSecondary" />
+
+</merge>

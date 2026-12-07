@@ -1,0 +1,108 @@
+<resources>
+    <string name="app_name">ProtoSMS</string>
+    <string name="about_copyright">Copyright © 2025–2026 Mehrzad Asri</string>
+    <string name="about_android_version">Android version: %1$s</string>
+    <string name="about_license">Licensed under MPL 2.0</string>
+    <string name="about_device">Device: %1$s</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="action_about">About</string>
+    <string name="action_clear_history">Clear history</string>
+    <string name="action_compose_sms">Compose SMS</string>
+    <string name="action_send">Send</string>
+    <string name="addr_select_contact">Select contact</string>
+    <string name="btn_no">No</string>
+    <string name="btn_yes">Yes</string>
+    <string name="error_clear_history_fail">Failed to clear history</string>
+    <string name="error_delete_history_entry">Failed to delete history entry</string>
+    <string name="error_invalid_address">Invalid address</string>
+    <string name="error_invalid_sms_submit_pdu">Invalid SMS-SUBMIT PDU</string>
+    <string name="error_service_connection_failure">Service connection failure</string>
+    <string name="error_sms_entry_create_failed">Failed to create SMS entry</string>
+    <string name="error_sms_send_fail">Failed to send SMS</string>
+    <string name="module_status_activated">Activated</string>
+    <string name="module_status_icon">Status icon</string>
+    <string name="module_status_inactive">Inactive</string>
+    <string name="module_status_waiting">Starting</string>
+    <string name="service_status_waiting_for_dispatcher">Waiting for an SMS dispatcher.</string>
+    <string name="module_status_reflection_failed">Compatibility issue</string>
+    <string name="service_status_reflection_failed">ProtoSMS couldn’t access the telephony interfaces on this device.</string>
+    <string name="msg_ask_clear_history">Clear all history?</string>
+    <string name="msg_grant_perm">Permission \"%s\" must be granted</string>
+    <string name="msg_history_clear">History cleared</string>
+    <string name="msg_history_clear_fail">Failed to clear history</string>
+    <string name="service_status_not_running">Service is not running. Is Xposed enabled?</string>
+    <string name="service_status_running">Service is running.</string>
+    <string name="sim_slot_none">No SIM available</string>
+    <string name="sim_slot_choose">Choose a SIM</string>
+    <string name="sim_slot_title">SIM %d - %s</string>
+    <string name="sms_addr">Address</string>
+    <string name="sms_body">Body</string>
+    <string name="sms_delivery_date_unavailable">Unavailable</string>
+    <string name="sms_details_body"><b>Body: </b></string>
+    <string name="sms_details_delivery_date"><b>Delivery date: </b></string>
+    <string name="sms_details_dest"><b>Destination: </b></string>
+    <string name="sms_details_replace_idx"><b>Replace index: </b></string>
+    <string name="sms_details_sent_date"><b>Sent date: </b></string>
+    <string name="sms_details_status"><b>Status: </b></string>
+    <string name="sms_details_type"><b>Type: </b></string>
+    <string name="sms_mms_content_location">MMSC content URL</string>
+    <string name="sms_mms_expiry">Expiry in seconds</string>
+    <string name="sms_mms_expiry_invalid">Enter a whole number of seconds, 0 or more</string>
+    <string name="sms_mms_message_size">MMS size in bytes</string>
+    <string name="sms_mms_from">From</string>
+    <string name="sms_mms_invalid_from">Enter a phone number, email address, or sender ID with up to 11 characters (letters, digits, and spaces)</string>
+    <string name="sms_mms_subject">MMS subject</string>
+    <string name="sms_mms_invalid_content_location">Enter a valid HTTP or HTTPS content URL</string>
+    <string name="sms_mms_invalid_message_size">Enter a positive MMS size in bytes</string>
+    <string name="sms_mms_notification_too_long">The notification is too long for one SMS</string>
+    <string name="sms_mwi_active">Indicator active</string>
+    <string name="sms_mwi_active_description">Asks the recipient\'s device to show the message-waiting icon.</string>
+    <string name="sms_mwi_inactive_description">Asks the recipient\'s device to clear the message-waiting icon.</string>
+    <string name="sms_mwi_kind">Indicator type</string>
+    <string name="sms_replace_idx">Index</string>
+    <string name="sms_req_delivery_status">Request delivery status</string>
+    <string name="sms_submit_pdu">SMS-SUBMIT PDU</string>
+    <string name="sms_type">SMS type</string>
+    <string name="sms_wap_kind">WAP Push type</string>
+    <string name="sms_wap_url">URL</string>
+    <string name="sms_wap_invalid_url">Enter a valid HTTP or HTTPS URL</string>
+    <string name="sms_wap_too_long">The WAP Push payload is invalid or too long for one SMS</string>
+    <string name="title_compose">Compose</string>
+    <string name="title_missing_perm">Missing permission</string>
+    <string name="title_clear_history">Clear history</string>
+    <string name="hint_optional">Optional</string>
+
+    <string-array name="sms_wap_kinds">
+        <item>Service Indication (SI)</item>
+        <item>Service Loading (SL)</item>
+    </string-array>
+
+    <string-array name="sms_mwi_kinds">
+        <item>Voicemail</item>
+        <item>Fax</item>
+        <item>Email</item>
+        <item>Other</item>
+    </string-array>
+
+    <!-- Entries are indexed by the persisted SentSms.SMS_TYPE_* values. -->
+    <string-array name="sms_types">
+        <item>Raw PDU</item>
+        <item>Flash SMS</item>
+        <item>Silent Ping</item>
+        <item>Replace SMS</item>
+        <item>Message-waiting indicator</item>
+        <item>MMS notification</item>
+        <item>WAP Push</item>
+    </string-array>
+
+    <!-- Entries are indexed by the persisted SentSms.SMS_STATUS_* values. -->
+    <string-array name="sms_statuses">
+        <item>Unknown</item>
+        <item>Rejected by OS</item>
+        <item>Pending</item>
+        <item>Sent</item>
+        <item>Failed</item>
+        <item>Delivered</item>
+        <item>Delivery failed</item>
+    </string-array>
+</resources>

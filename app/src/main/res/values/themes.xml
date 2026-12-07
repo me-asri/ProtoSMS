@@ -1,0 +1,31 @@
+<resources>
+
+    <style name="Base.Theme.ProtoSMS" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/sandstone_500</item>
+        <item name="colorPrimaryDark">@color/sandstone_700</item>
+        <item name="colorAccent">@color/sandstone_a400</item>
+        <item name="colorError">@color/deep_red</item>
+
+        <item name="android:windowBackground">@color/sandstone_50</item>
+
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Theme.ProtoSMS" parent="Base.Theme.ProtoSMS" />
+
+    <style name="ThemeOverlay.ProtoSMS.OnPrimary" parent="ThemeOverlay.AppCompat.Dark">
+        <item name="tint">?android:textColorPrimary</item>
+        <item name="popupTheme">@style/Theme.ProtoSMS</item>
+    </style>
+
+    <style name="TextAppearance.ProtoSMS.Title" parent="TextAppearance.AppCompat.Subhead">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.ProtoSMS.Label" parent="@style/TextAppearance.AppCompat.Subhead">
+        <item name="android:textColor">?android:textColorSecondary</item>
+    </style>
+</resources>

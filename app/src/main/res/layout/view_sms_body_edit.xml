@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/body_edit"
+        android:text="@string/sms_body"
+        android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+    <EditText
+        android:id="@+id/body_edit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top|start"
+        android:importantForAutofill="no"
+        android:inputType="textMultiLine"
+        android:minHeight="@dimen/sms_body_min_height" />
+
+    <TextView
+        android:id="@+id/body_remaining"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        tools:text="160" />
+</merge>
