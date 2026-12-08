@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DoNotAskProjectManager">
+    <option name="idToDisplayName">
+      <map>
+        <entry key="com.google.tools.intellij.aiplugin.migrate.to.compose" value="Gemini - Migrate to Compose suggestions" />
+      </map>
+    </option>
+  </component>
+</project>
