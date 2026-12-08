@@ -1,5 +1,6 @@
 package net.mehrzad.protosms.ui.views;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -68,6 +69,16 @@ public class MmsNotificationInputView extends SmsInputView {
     @Override
     public CharSequence getSmsAddress() {
         return mBinding.smsAddrEdit.getAddress();
+    }
+
+    @SuppressLint("SetTextI18n")
+    public void setNotificationFields(String from, String subject, String location, int size,
+                                      int expirySeconds) {
+        mBinding.mmsFrom.setText(from);
+        mBinding.mmsSubject.setText(subject);
+        mBinding.mmsContentLocation.setText(location);
+        mBinding.mmsMessageSize.setText(Integer.toString(size));
+        mBinding.mmsExpirySeconds.setText(Integer.toString(expirySeconds));
     }
 
     private void updatePdu() {

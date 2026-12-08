@@ -1,22 +1,40 @@
 package net.mehrzad.protosms.sms;
 
+import static net.mehrzad.protosms.sms.PushPduDecoder.expect;
+import static net.mehrzad.protosms.sms.PushPduDecoder.readByte;
+import static net.mehrzad.protosms.sms.PushPduDecoder.readString;
+import static net.mehrzad.protosms.sms.PushPduDecoder.require;
+import static net.mehrzad.protosms.sms.PushPduDecoder.wspPayload;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
 public final class WapPushPdu {
-    private static final short WAP_PUSH_PORT = 2948;
+    static final short WAP_PUSH_PORT = 2948;
     private static final int CONTENT_TYPE_SI = 0x2E;
     private static final int CONTENT_TYPE_SL = 0x30;
-    private static final int CONTENT_TYPE_MMS = 0x3E;
     private static final int WML_APPLICATION = 0x02;
-    private static final int MMS_APPLICATION = 0x04;
 
     private WapPushPdu() {}
+
+    public static final class Fields {
+        public final boolean serviceIndication;
+        public final String url;
+        public final String text;
+
+        private Fields(boolean serviceIndication, String url, String text) {
+            this.serviceIndication = serviceIndication;
+            this.url = url;
+            this.text = text;
+        }
+    }
 
     public static boolean isValidUrl(@NonNull String url) {
         try {
@@ -68,14 +86,44 @@ public final class WapPushPdu {
     }
 
     @Nullable
-    static GsmSubmitPdu createMmsNotification(String recipient, byte[] payload,
-                                              boolean requestDelivery) {
-        return create(recipient, CONTENT_TYPE_MMS, MMS_APPLICATION, payload, requestDelivery);
+    public static Fields decode(GsmSubmitPdu pdu) {
+        try {
+            ByteBuffer data = wspPayload(pdu);
+            int type = readByte(data);
+            boolean indication = type == (0x80 | CONTENT_TYPE_SI);
+            require(indication || type == (0x80 | CONTENT_TYPE_SL));
+            expect(data, 0xAF, 0x80 | WML_APPLICATION);
+            expect(data, 0x02, indication ? 0x05 : 0x06, 0x6A, 0x00);
+
+            String url;
+            String text = "";
+            if (indication) {
+                expect(data, 0x45); // si
+                int token = readByte(data);
+                require(token == 0x86 || token == 0xC6); // indication, optional content
+                expect(data, 0x0B, 0x03); // href, inline string
+                url = readString(data, StandardCharsets.UTF_8);
+                expect(data, 0x01); // End attributes.
+                if (token == 0xC6) {
+                    expect(data, 0x03);
+                    text = readString(data, StandardCharsets.UTF_8);
+                    expect(data, 0x01); // End indication content.
+                }
+            } else {
+                expect(data, 0x85, 0x05, 0x08, 0x03); // sl, execute-low, href, inline string
+                url = readString(data, StandardCharsets.UTF_8);
+            }
+            expect(data, 0x01);
+            require(!data.hasRemaining() && isValidUrl(url));
+            return new Fields(indication, url, text);
+        } catch (BufferUnderflowException | IllegalArgumentException e) {
+            return null;
+        }
     }
 
     @Nullable
-    private static GsmSubmitPdu create(String recipient, int contentType, int application,
-                                       byte[] payload, boolean requestDelivery) {
+    static GsmSubmitPdu create(String recipient, int contentType, int application,
+                               byte[] payload, boolean requestDelivery) {
         ByteArrayOutputStream push = new ByteArrayOutputStream(6 + payload.length);
         push.write(0x01); // WSP transaction ID.
         push.write(0x06); // WSP Push.

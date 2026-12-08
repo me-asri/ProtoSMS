@@ -45,9 +45,12 @@ public class RawSmsInputView extends SmsInputView {
         });
     }
 
+    public void setPdu(GsmSubmitPdu pdu) {
+        mBinding.smsPduEdit.setText(pdu.toHexString());
+    }
+
     @Override
     public void setSmsAddress(CharSequence address) {
         throw new UnsupportedOperationException();
     }
-
 }

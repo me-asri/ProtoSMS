@@ -84,6 +84,12 @@ public class WapPushInputView extends SmsInputView {
         return mBinding.smsAddrEdit.getAddress();
     }
 
+    public void setPushFields(boolean serviceIndication, String url, String text) {
+        mBinding.wapKind.setSelection(serviceIndication ? 0 : 1);
+        mBinding.wapUrl.setText(url);
+        mBinding.wapText.setText(text);
+    }
+
     private void updatePdu() {
         int kind = mBinding.wapKind.getSelectedItemPosition();
         boolean isIndication = kind == 0;

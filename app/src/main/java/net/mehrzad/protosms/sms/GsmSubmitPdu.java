@@ -167,10 +167,12 @@ public class GsmSubmitPdu implements Parcelable {
     @SuppressLint("WrongConstant")
     @MessageEncoding
     public int getMessageEncoding() {
-        int pos = ((Byte.toUnsignedInt(encodedMessage[2]) + 1) / 2) + 5;
-        byte tpdcs = encodedMessage[pos];
+        return (getDataCodingScheme() >>> 2) & 0b11;
+    }
 
-        return (tpdcs >> 2) & 0b11;
+    public int getDataCodingScheme() {
+        int pos = ((Byte.toUnsignedInt(encodedMessage[2]) + 1) / 2) + 5;
+        return Byte.toUnsignedInt(encodedMessage[pos]);
     }
 
     /**

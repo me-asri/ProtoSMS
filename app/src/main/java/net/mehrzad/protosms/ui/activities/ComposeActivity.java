@@ -14,6 +14,7 @@ import android.os.IBinder;
 import android.os.Parcelable;
 import android.os.RemoteException;
 import android.provider.ContactsContract;
+import android.telephony.SmsMessage;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.util.Log;
@@ -32,6 +33,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.IntentCompat;
 import androidx.core.os.BundleCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -40,13 +42,15 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
 import net.mehrzad.protosms.R;
-import net.mehrzad.protosms.sms.GsmSubmitPdu;
 import net.mehrzad.protosms.data.entities.SentSms;
 import net.mehrzad.protosms.databinding.ActivityComposeBinding;
 import net.mehrzad.protosms.services.ITelephonyController;
 import net.mehrzad.protosms.services.ITelephonyService;
 import net.mehrzad.protosms.services.ITelephonyServiceCallback;
 import net.mehrzad.protosms.services.TelephonyService;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.MmsNotificationPdu;
+import net.mehrzad.protosms.sms.WapPushPdu;
 import net.mehrzad.protosms.ui.adapters.SimSlotAdapter;
 import net.mehrzad.protosms.ui.adapters.SmsTypeAdapter;
 import net.mehrzad.protosms.ui.dialogs.MissingPermissionDialog;
@@ -70,6 +74,8 @@ public class ComposeActivity extends AppCompatActivity
     private static final int REQUEST_CODE_PHONE_PERM = 0;
     private static final String PREF_LAST_SMS_TYPE = "last_sms_type";
     private static final String PREF_LAST_SIM_SLOT = "last_sim_slot";
+    private static final String EXTRA_RESEND_TYPE = "resend_type";
+    private static final String EXTRA_RESEND_PDU = "resend_pdu";
     private static final String STATE_SMS_TYPE = "sms_type";
     private static final String STATE_FORM_DRAFTS = "form_drafts";
     private static final String STATE_SIM_SLOT = "sim_slot";
@@ -132,10 +138,18 @@ public class ComposeActivity extends AppCompatActivity
         mBinding.smsTypeSpinner.setAdapter(smsTypeAdapter);
         // Restore by SMS type instead of letting the spinner restore an adapter position.
         mBinding.smsTypeSpinner.setSaveEnabled(false);
+
         SharedPreferences preferences = getPreferences(MODE_PRIVATE);
         int lastType = preferences.getInt(PREF_LAST_SMS_TYPE, SentSms.SMS_TYPE_FLASH);
+
+        GsmSubmitPdu resendPdu = savedInstanceState == null
+                ? IntentCompat.getParcelableExtra(getIntent(), EXTRA_RESEND_PDU, GsmSubmitPdu.class)
+                : null;
         int initialType = savedInstanceState == null
-                ? lastType : savedInstanceState.getInt(STATE_SMS_TYPE, lastType);
+                ? (resendPdu == null ? lastType
+                : getIntent().getIntExtra(EXTRA_RESEND_TYPE, SentSms.SMS_TYPE_RAW))
+                : savedInstanceState.getInt(STATE_SMS_TYPE, lastType);
+
         int position = Math.max(0, smsTypeAdapter.getPosition(initialType));
         mBinding.smsTypeSpinner.setSelection(position);
         if (savedInstanceState != null) {
@@ -146,6 +160,11 @@ public class ComposeActivity extends AppCompatActivity
         }
         // The form must exist before Android restores its child views.
         setSmsInput(Objects.requireNonNull(smsTypeAdapter.getItem(position)));
+        if (resendPdu != null && !prefillFromPdu(initialType, resendPdu)) {
+            mBinding.smsTypeSpinner.setSelection(smsTypeAdapter.getPosition(SentSms.SMS_TYPE_RAW));
+            setSmsInput(SentSms.SMS_TYPE_RAW);
+            ((RawSmsInputView) mCurrentSmsInputView).setPdu(resendPdu);
+        }
         mBinding.smsTypeSpinner.setOnItemSelectedListener(mOnSmsTypeSelected);
 
         int lastSimSlot = preferences.getInt(PREF_LAST_SIM_SLOT, NO_SIM_SLOT);
@@ -261,6 +280,63 @@ public class ComposeActivity extends AppCompatActivity
         }
         mSmsInputViewModel.sendSms(mTelephonyController);
         invalidateOptionsMenu();
+    }
+
+    private boolean prefillFromPdu(int type, @NonNull GsmSubmitPdu pdu) {
+        String body = null;
+        switch (type) {
+            case SentSms.SMS_TYPE_RAW:
+                ((RawSmsInputView) mCurrentSmsInputView).setPdu(pdu);
+                return true;
+            case SentSms.SMS_TYPE_FLASH:
+            case SentSms.SMS_TYPE_REPLACE:
+                SmsMessage message = pdu.getSmsMessage();
+                if (message == null || message.getMessageBody() == null) {
+                    return false;
+                }
+                body = message.getMessageBody();
+                if (type == SentSms.SMS_TYPE_REPLACE) {
+                    int index = pdu.getMessageProtocol()
+                            - GsmSubmitPdu.MESSAGE_PROTOCOL_REPLACE_SM_TYPE_1 + 1;
+                    if (index < 1 || index > 7) {
+                        return false;
+                    }
+                    ((ReplaceSmsInputView) mCurrentSmsInputView).setReplaceIndex(index);
+                }
+                break;
+            case SentSms.SMS_TYPE_PING:
+                break;
+            case SentSms.SMS_TYPE_MWI:
+                int dcs = pdu.getDataCodingScheme();
+                if ((dcs & 0xF4) != 0xC0) {
+                    return false;
+                }
+                ((MwiSmsInputView) mCurrentSmsInputView).setIndication(
+                        dcs & 0x03, (dcs & 0x08) != 0);
+                break;
+            case SentSms.SMS_TYPE_WAP_PUSH:
+                WapPushPdu.Fields push = WapPushPdu.decode(pdu);
+                if (push == null) {
+                    return false;
+                }
+                ((WapPushInputView) mCurrentSmsInputView).setPushFields(
+                        push.serviceIndication, push.url, push.text);
+                break;
+            case SentSms.SMS_TYPE_MMS_NOTIFICATION:
+                MmsNotificationPdu.Fields notification = MmsNotificationPdu.decode(pdu);
+                if (notification == null) {
+                    return false;
+                }
+                ((MmsNotificationInputView) mCurrentSmsInputView).setNotificationFields(
+                        notification.from, notification.subject, notification.location,
+                        notification.size, notification.expirySeconds);
+                break;
+            default:
+                return false;
+        }
+        mCurrentSmsInputView.applySharedDraft(
+                pdu.getDestinationAddress(), body, pdu.isStatusReportRequested());
+        return true;
     }
 
     private void saveSharedDraft() {
@@ -477,6 +553,13 @@ public class ComposeActivity extends AppCompatActivity
             invalidateOptionsMenu();
         }
     };
+
+    public static void start(Context context, @NonNull SentSms sms) {
+        Intent intent = new Intent(context, ComposeActivity.class)
+                .putExtra(EXTRA_RESEND_TYPE, sms.type)
+                .putExtra(EXTRA_RESEND_PDU, sms.pdu);
+        context.startActivity(intent);
+    }
 
     public static void start(Context context) {
         Intent intent = new Intent(context, ComposeActivity.class);

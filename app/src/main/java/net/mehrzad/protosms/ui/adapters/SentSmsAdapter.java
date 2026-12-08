@@ -21,6 +21,7 @@ import net.mehrzad.protosms.utils.UiUtils;
 
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.util.function.Consumer;
 
 public class SentSmsAdapter extends ListAdapter<SentSms, SentSmsAdapter.ViewHolder> {
     private static final DateTimeFormatter mDateFormatter =
@@ -32,8 +33,11 @@ public class SentSmsAdapter extends ListAdapter<SentSms, SentSmsAdapter.ViewHold
 
     private long mExpandedSmsId = NO_EXPANDED_SMS;
 
-    public SentSmsAdapter() {
+    private final Consumer<SentSms> mOnResend;
+
+    public SentSmsAdapter(@NonNull Consumer<SentSms> onResend) {
         super(SentSms.DIFF_CALLBACK);
+        mOnResend = onResend;
     }
 
     @NonNull
@@ -49,6 +53,16 @@ public class SentSmsAdapter extends ListAdapter<SentSms, SentSmsAdapter.ViewHold
         SentSms sms = getItem(position);
         holder.bind(sms);
         holder.setExpanded(sms.id == mExpandedSmsId);
+        holder.mBinding.smsResendButton.setEnabled(sms.pdu != null);
+        holder.mBinding.smsResendButton.setOnClickListener(v -> {
+            int clickedPosition = holder.getBindingAdapterPosition();
+            if (clickedPosition != RecyclerView.NO_POSITION) {
+                SentSms clickedSms = getItem(clickedPosition);
+                if (clickedSms.pdu != null) {
+                    mOnResend.accept(clickedSms);
+                }
+            }
+        });
 
         holder.setOnClickListener(v -> {
             int clickedPosition = holder.getBindingAdapterPosition();

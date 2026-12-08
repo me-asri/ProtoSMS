@@ -58,6 +58,11 @@ public class MwiSmsInputView extends SmsInputView {
         mBinding.smsDeliveryCheckbox.setOnCheckedChangeListener((button, checked) -> updatePdu());
     }
 
+    public void setIndication(int kind, boolean active) {
+        mBinding.smsMwiKindSpinner.setSelection(kind);
+        mBinding.smsMwiActiveSwitch.setChecked(active);
+    }
+
     private void updateIndicatorDescription(boolean active) {
         mBinding.smsMwiActiveDescription.setText(active
                 ? R.string.sms_mwi_active_description : R.string.sms_mwi_inactive_description);

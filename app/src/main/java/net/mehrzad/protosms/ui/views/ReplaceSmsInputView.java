@@ -78,6 +78,10 @@ public class ReplaceSmsInputView extends SmsInputView {
         super.applySharedDraft(address, body, requestDeliveryStatus);
     }
 
+    public void setReplaceIndex(int index) {
+        mBinding.smsReplaceIdxSpinner.setSelection(index - 1);
+    }
+
     public void updatePdu() {
         if (mListener != null) {
             GsmSubmitPdu pdu = null;
@@ -97,5 +101,4 @@ public class ReplaceSmsInputView extends SmsInputView {
             mListener.onPduUpdated(pdu);
         }
     }
-
 }

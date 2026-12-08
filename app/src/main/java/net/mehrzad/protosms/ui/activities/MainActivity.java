@@ -59,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
 
         mModuleStatusAdapter = new ModuleStatusAdapter(ITelephonyService.STATUS_UNAVAILABLE);
         updateModuleStatus(ITelephonyService.STATUS_UNAVAILABLE);
-        SentSmsAdapter sentSmsAdapter = new SentSmsAdapter();
+        SentSmsAdapter sentSmsAdapter = new SentSmsAdapter(sms -> ComposeActivity.start(this, sms));
 
         mBinding.content.setLayoutManager(new LinearLayoutManager(this));
         mBinding.content.setAdapter(new ConcatAdapter(mModuleStatusAdapter, sentSmsAdapter));

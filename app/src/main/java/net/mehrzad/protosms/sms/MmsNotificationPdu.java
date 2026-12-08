@@ -1,5 +1,11 @@
 package net.mehrzad.protosms.sms;
 
+import static net.mehrzad.protosms.sms.PushPduDecoder.expect;
+import static net.mehrzad.protosms.sms.PushPduDecoder.readByte;
+import static net.mehrzad.protosms.sms.PushPduDecoder.readString;
+import static net.mehrzad.protosms.sms.PushPduDecoder.require;
+import static net.mehrzad.protosms.sms.PushPduDecoder.wspPayload;
+
 import android.util.Patterns;
 
 import androidx.annotation.NonNull;
@@ -7,11 +13,33 @@ import androidx.annotation.Nullable;
 
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
+import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 public final class MmsNotificationPdu {
+    private static final int CONTENT_TYPE_MMS = 0x3E;
+    private static final int MMS_APPLICATION = 0x04;
+
     private MmsNotificationPdu() {}
+
+    public static final class Fields {
+        public final String from;
+        public final String subject;
+        public final String location;
+        public final int size;
+        public final int expirySeconds;
+
+        private Fields(String from, String subject, String location, int size,
+                       int expirySeconds) {
+            this.from = from;
+            this.subject = subject;
+            this.location = location;
+            this.size = size;
+            this.expirySeconds = expirySeconds;
+        }
+    }
 
     public static boolean isValidContentLocation(@NonNull String location) {
         return WapPushPdu.isValidUrl(location);
@@ -84,8 +112,93 @@ public final class MmsNotificationPdu {
             writeText(data, URI.create(location).toASCIIString());
         }
 
-        return WapPushPdu.createMmsNotification(recipient, data.toByteArray(),
-                requestDelivery);
+        return WapPushPdu.create(recipient, CONTENT_TYPE_MMS, MMS_APPLICATION,
+                data.toByteArray(), requestDelivery);
+    }
+
+    @Nullable
+    public static Fields decode(GsmSubmitPdu pdu) {
+        try {
+            ByteBuffer data = wspPayload(pdu);
+            expect(data, 0x80 | CONTENT_TYPE_MMS,
+                    0xAF, 0x80 | MMS_APPLICATION);
+            expect(data, 0x8C, 0x82, 0x98); // M-Notification.ind and transaction ID.
+            readString(data, StandardCharsets.US_ASCII);
+            expect(data, 0x8D, 0x91, 0x8A, 0x80); // MMS 1.1, personal message class.
+
+            String from = "";
+            if (consume(data, 0x89)) {
+                ByteBuffer value = readValue(data);
+                expect(value, 0x80); // Address-present token.
+                from = readString(value, StandardCharsets.US_ASCII);
+                String suffix = "/TYPE=PLMN";
+                if (from.endsWith(suffix)) {
+                    from = from.substring(0, from.length() - suffix.length());
+                }
+                require(!value.hasRemaining() && isValidFromAddress(from));
+            }
+            String subject = "";
+            if (consume(data, 0x96)) {
+                ByteBuffer value = readValue(data);
+                expect(value, 0xEA); // UTF-8 charset.
+                // The encoder quotes a subject only when its first UTF-8 byte has bit 7 set.
+                if (value.remaining() >= 2 && value.get(value.position()) == 0x7F
+                        && value.get(value.position() + 1) < 0) {
+                    readByte(value);
+                }
+                subject = readString(value, StandardCharsets.UTF_8);
+                require(!value.hasRemaining());
+            }
+
+            expect(data, 0x8E); // Message size, required by the compose form.
+            int size = readLongInteger(data);
+            expect(data, 0x88);
+            ByteBuffer expiry = readValue(data);
+            expect(expiry, 0x81); // Relative expiry.
+            int expirySeconds = readLongInteger(expiry);
+            require(!expiry.hasRemaining());
+
+            expect(data, 0x83); // Content location, required by the compose form.
+            String location = readString(data, StandardCharsets.US_ASCII);
+            require(!data.hasRemaining() && size > 0
+                    && isValidContentLocation(location));
+            return new Fields(from, subject, location, size, expirySeconds);
+        } catch (BufferUnderflowException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static ByteBuffer readValue(ByteBuffer data) {
+        int length = readByte(data);
+        require(length <= 31);
+        if (length == 31) {
+            length = readByte(data); // The encoder emits a single-octet uintvar.
+            require(length < 128);
+        }
+        require(length <= data.remaining());
+        ByteBuffer value = data.slice();
+        value.limit(length);
+        data.position(data.position() + length);
+        return value;
+    }
+
+    private static int readLongInteger(ByteBuffer data) {
+        int count = readByte(data);
+        require(count >= 1 && count <= 4);
+        int value = 0;
+        for (int i = 0; i < count; i++) {
+            value = (value << 8) | readByte(data);
+        }
+        require(value >= 0);
+        return value;
+    }
+
+    private static boolean consume(ByteBuffer data, int value) {
+        if (!data.hasRemaining() || Byte.toUnsignedInt(data.get(data.position())) != value) {
+            return false;
+        }
+        data.get();
+        return true;
     }
 
     private static void writeValueLength(ByteArrayOutputStream data, int length) {

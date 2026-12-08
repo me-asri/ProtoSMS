@@ -9,6 +9,7 @@
     <string name="action_clear_history">Clear history</string>
     <string name="action_compose_sms">Compose SMS</string>
     <string name="action_send">Send</string>
+    <string name="action_resend">Resend</string>
     <string name="addr_select_contact">Select contact</string>
     <string name="btn_no">No</string>
     <string name="btn_yes">Yes</string>
