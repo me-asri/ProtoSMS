@@ -45,13 +45,13 @@
     <string name="sms_details_sent_date"><b>Sent date: </b></string>
     <string name="sms_details_status"><b>Status: </b></string>
     <string name="sms_details_type"><b>Type: </b></string>
-    <string name="sms_mms_content_location">MMSC content URL</string>
-    <string name="sms_mms_expiry">Expiry in seconds</string>
-    <string name="sms_mms_expiry_invalid">Enter a whole number of seconds, 0 or more</string>
-    <string name="sms_mms_message_size">MMS size in bytes</string>
+    <string name="sms_mms_content_location">Content URL</string>
+    <string name="sms_mms_content_expiry">Content expiry (seconds)</string>
+    <string name="sms_mms_content_expiry_invalid">Enter a whole number of seconds, 0 or more</string>
+    <string name="sms_mms_message_size">Content size (bytes)</string>
     <string name="sms_mms_from">From</string>
     <string name="sms_mms_invalid_from">Enter a phone number, email address, or sender ID with up to 11 characters (letters, digits, and spaces)</string>
-    <string name="sms_mms_subject">MMS subject</string>
+    <string name="sms_mms_subject">Subject</string>
     <string name="sms_mms_invalid_content_location">Enter a valid HTTP or HTTPS content URL</string>
     <string name="sms_mms_invalid_message_size">Enter a positive MMS size in bytes</string>
     <string name="sms_mms_notification_too_long">The notification is too long for one SMS</string>
@@ -90,8 +90,8 @@
         <item>Flash SMS</item>
         <item>Silent Ping</item>
         <item>Replace SMS</item>
-        <item>Message-waiting indicator</item>
-        <item>MMS notification</item>
+        <item>Message-Waiting Indicator</item>
+        <item>MMS Notification</item>
         <item>WAP Push</item>
     </string-array>
 

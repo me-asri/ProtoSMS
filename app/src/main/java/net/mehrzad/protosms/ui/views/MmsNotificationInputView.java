@@ -9,9 +9,9 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import net.mehrzad.protosms.R;
+import net.mehrzad.protosms.databinding.ViewMmsNotificationInputBinding;
 import net.mehrzad.protosms.sms.GsmSubmitPdu;
 import net.mehrzad.protosms.sms.MmsNotificationPdu;
-import net.mehrzad.protosms.databinding.ViewMmsNotificationInputBinding;
 
 public class MmsNotificationInputView extends SmsInputView {
     private final ViewMmsNotificationInputBinding mBinding;
@@ -91,7 +91,7 @@ public class MmsNotificationInputView extends SmsInputView {
         String expiryText = mBinding.mmsExpirySeconds.getText().toString().trim();
         int expirySeconds = parseInteger(expiryText);
         mBinding.mmsExpirySeconds.setError(!expiryText.isEmpty() && expirySeconds < 0
-                ? getContext().getText(R.string.sms_mms_expiry_invalid) : null);
+                ? getContext().getText(R.string.sms_mms_content_expiry_invalid) : null);
 
         boolean ready = validFrom && validUrl && size > 0 && expirySeconds >= 0
                 && mBinding.smsAddrEdit.isAddressValid();
