@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.IBinder;
 import android.os.Parcelable;
 import android.os.RemoteException;
@@ -26,6 +27,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -53,8 +55,10 @@ import net.mehrzad.protosms.sms.MmsNotificationPdu;
 import net.mehrzad.protosms.sms.WapPushPdu;
 import net.mehrzad.protosms.ui.adapters.SimSlotAdapter;
 import net.mehrzad.protosms.ui.adapters.SmsTypeAdapter;
+import net.mehrzad.protosms.ui.dialogs.CancelHostedMmsDialog;
 import net.mehrzad.protosms.ui.dialogs.MissingPermissionDialog;
 import net.mehrzad.protosms.ui.viewmodels.SmsInputViewModel;
+import net.mehrzad.protosms.ui.viewmodels.SmsInputViewModel.HostedMmsState;
 import net.mehrzad.protosms.ui.views.FlashSmsInputView;
 import net.mehrzad.protosms.ui.views.MmsNotificationInputView;
 import net.mehrzad.protosms.ui.views.MwiSmsInputView;
@@ -65,6 +69,8 @@ import net.mehrzad.protosms.ui.views.SmsInputView;
 import net.mehrzad.protosms.ui.views.WapPushInputView;
 import net.mehrzad.protosms.utils.UiUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class ComposeActivity extends AppCompatActivity
@@ -90,6 +96,7 @@ public class ComposeActivity extends AppCompatActivity
 
     private SmsInputView mCurrentSmsInputView;
     private final Bundle mFormDrafts = new Bundle();
+    private final List<View> mDisabledViews = new ArrayList<>();
 
     private ITelephonyService mTelephonyService;
     private ITelephonyController mTelephonyController;
@@ -174,6 +181,55 @@ public class ComposeActivity extends AppCompatActivity
         mSimSlotAdapter = new SimSlotAdapter(mBinding.simSlotSpinner.getContext());
         mBinding.simSlotSpinner.setAdapter(mSimSlotAdapter);
         mBinding.simSlotSpinner.setOnItemSelectedListener(mOnSimSlotSelected);
+
+        OnBackPressedCallback cancelUploadOnBack = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                CancelHostedMmsDialog.show(ComposeActivity.this);
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, cancelUploadOnBack);
+        mSmsInputViewModel.getHostedMmsState().observe(this, state -> {
+            boolean uploading = state == HostedMmsState.UPLOADING;
+            cancelUploadOnBack.setEnabled(uploading);
+            if (!uploading) {
+                CancelHostedMmsDialog.dismissIfShown(this);
+            }
+            updateControls(state != HostedMmsState.IDLE);
+        });
+    }
+
+    private void updateControls(boolean busy) {
+        if (busy) {
+            View focused = getCurrentFocus();
+            if (focused != null) {
+                focused.clearFocus();
+            }
+            WindowCompat.getInsetsController(getWindow(), mBinding.getRoot())
+                    .hide(WindowInsetsCompat.Type.ime());
+            disableViews(mBinding.smsTypeSpinner);
+            disableViews(mBinding.simSlotSpinner);
+            disableViews(mBinding.container);
+        } else {
+            for (View view : mDisabledViews) {
+                view.setEnabled(true);
+            }
+            mDisabledViews.clear();
+        }
+        invalidateOptionsMenu();
+    }
+
+    private void disableViews(View view) {
+        if (view.isEnabled()) {
+            view.setEnabled(false);
+            mDisabledViews.add(view);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                disableViews(group.getChildAt(i));
+            }
+        }
     }
 
     @Override
@@ -223,7 +279,10 @@ public class ComposeActivity extends AppCompatActivity
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
         MenuItem sendItem = menu.findItem(R.id.action_send);
+        boolean busy = mSmsInputViewModel.getHostedMmsState().getValue() != HostedMmsState.IDLE;
+        sendItem.setVisible(!busy);
         sendItem.setEnabled(canSendSms());
+        menu.findItem(R.id.action_busy).setVisible(busy);
 
         return true;
     }
@@ -232,7 +291,11 @@ public class ComposeActivity extends AppCompatActivity
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == android.R.id.home) {
-            finish();
+            if (mSmsInputViewModel.getHostedMmsState().getValue() == HostedMmsState.UPLOADING) {
+                CancelHostedMmsDialog.show(this);
+            } else {
+                finish();
+            }
             return true;
         } else if (itemId == R.id.action_send) {
             sendSms();
@@ -271,14 +334,35 @@ public class ComposeActivity extends AppCompatActivity
     }
 
     private boolean canSendSms() {
-        return mTelephonyController != null && mSmsInputViewModel.canSendSms();
+        MmsNotificationInputView hosted = getHostedMmsView();
+        return mTelephonyController != null && (hosted == null
+                ? mSmsInputViewModel.canSendSms()
+                : hosted.canSendHostedContent() && mSmsInputViewModel.canStartSend());
+    }
+
+    @Nullable
+    private MmsNotificationInputView getHostedMmsView() {
+        if (mCurrentSmsInputView instanceof MmsNotificationInputView) {
+            MmsNotificationInputView view = (MmsNotificationInputView) mCurrentSmsInputView;
+            if (view.usesHostedContent()) {
+                return view;
+            }
+        }
+        return null;
     }
 
     private void sendSms() {
         if (!canSendSms()) {
             return;
         }
-        mSmsInputViewModel.sendSms(mTelephonyController);
+        MmsNotificationInputView hosted = getHostedMmsView();
+        if (hosted == null) {
+            mSmsInputViewModel.sendSms(mTelephonyController);
+        } else {
+            CancellationSignal upload = new CancellationSignal();
+            mSmsInputViewModel.sendHostedMms(mTelephonyController, upload,
+                    hosted.prepareHostedNotification(upload));
+        }
         invalidateOptionsMenu();
     }
 
@@ -327,9 +411,7 @@ public class ComposeActivity extends AppCompatActivity
                 if (notification == null) {
                     return false;
                 }
-                ((MmsNotificationInputView) mCurrentSmsInputView).setNotificationFields(
-                        notification.from, notification.subject, notification.location,
-                        notification.size, notification.expirySeconds);
+                ((MmsNotificationInputView) mCurrentSmsInputView).setNotificationFields(notification);
                 break;
             default:
                 return false;

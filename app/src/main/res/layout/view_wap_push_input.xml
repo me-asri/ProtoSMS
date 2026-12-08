@@ -60,14 +60,6 @@
             tools:ignore="LabelFor" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/wap_payload_error"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/sms_wap_too_long"
-        android:textAppearance="?android:attr/textAppearanceSmall"
-        android:visibility="gone" />
-
     <CheckBox
         android:id="@+id/sms_delivery_checkbox"
         android:layout_width="match_parent"
@@ -75,4 +67,12 @@
         android:text="@string/sms_req_delivery_status"
         android:textAppearance="@style/TextAppearance.ProtoSMS.Label"
         android:textColor="?android:textColorSecondary" />
+
+    <TextView
+        android:id="@+id/wap_payload_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sms_wap_too_long"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:visibility="gone" />
 </merge>

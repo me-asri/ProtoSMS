@@ -16,11 +16,14 @@ import java.net.URI;
 import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.UUID;
 
 public final class MmsNotificationPdu {
     private static final int CONTENT_TYPE_MMS = 0x3E;
     private static final int MMS_APPLICATION = 0x04;
+    private static final int ABSOLUTE_EXPIRY = 0x80;
+    private static final int RELATIVE_EXPIRY = 0x81;
 
     private MmsNotificationPdu() {}
 
@@ -30,14 +33,16 @@ public final class MmsNotificationPdu {
         public final String location;
         public final int size;
         public final int expirySeconds;
+        @Nullable public final Instant expiresAt;
 
         private Fields(String from, String subject, String location, int size,
-                       int expirySeconds) {
+                       int expirySeconds, @Nullable Instant expiresAt) {
             this.from = from;
             this.subject = subject;
             this.location = location;
             this.size = size;
             this.expirySeconds = expirySeconds;
+            this.expiresAt = expiresAt;
         }
     }
 
@@ -62,6 +67,22 @@ public final class MmsNotificationPdu {
                                       @Nullable String location, @Nullable Integer size,
                                       int expirySeconds, @NonNull String subject,
                                       boolean requestDelivery) {
+        return create(recipient, from, location, size, expirySeconds, RELATIVE_EXPIRY,
+                subject, requestDelivery);
+    }
+
+    @Nullable
+    public static GsmSubmitPdu createWithAbsoluteExpiry(@NonNull String recipient,
+            @NonNull String from, @Nullable String location, @Nullable Integer size,
+            @NonNull Instant expiresAt, @NonNull String subject, boolean requestDelivery) {
+        return create(recipient, from, location, size, expiresAt.getEpochSecond(),
+                ABSOLUTE_EXPIRY, subject, requestDelivery);
+    }
+
+    @Nullable
+    private static GsmSubmitPdu create(String recipient, String from, String location, Integer size,
+                                       long expirySeconds, int expiryToken, String subject,
+                                       boolean requestDelivery) {
         byte[] subjectBytes = subject.getBytes(StandardCharsets.UTF_8);
         // Even without optional headers, a larger subject cannot fit one port-addressed SMS.
         if (!isValidFromAddress(from) || subjectBytes.length > 120 || subject.indexOf(0) >= 0
@@ -80,32 +101,14 @@ public final class MmsNotificationPdu {
         data.write(0x8A); // X-Mms-Message-Class.
         data.write(0x80); // Personal.
 
-        if (!from.isEmpty()) {
-            String address = isPlmnAddress(from) ? from + "/TYPE=PLMN" : from;
-            data.write(0x89); // From.
-            writeValueLength(data, address.length() + 2);
-            data.write(0x80); // Address-present token.
-            writeText(data, address);
-        }
-        if (subjectBytes.length > 0) {
-            data.write(0x96); // Subject.
-            boolean quote = (subjectBytes[0] & 0x80) != 0;
-            int length = subjectBytes.length + (quote ? 3 : 2);
-            writeValueLength(data, length);
-            data.write(0xEA); // UTF-8 charset.
-            if (quote) {
-                data.write(0x7F); // WSP text-string quote.
-            }
-            data.write(subjectBytes, 0, subjectBytes.length);
-            data.write(0);
-        }
+        writeFromAndSubject(data, from, subjectBytes);
         if (size != null) {
             data.write(0x8E); // X-Mms-Message-Size.
             writeLongInteger(data, size);
         }
         data.write(0x88); // X-Mms-Expiry.
         data.write(2 + byteCount(expirySeconds));
-        data.write(0x81); // Relative expiry.
+        data.write(expiryToken);
         writeLongInteger(data, expirySeconds);
         if (location != null) {
             data.write(0x83); // X-Mms-Content-Location.
@@ -151,21 +154,95 @@ public final class MmsNotificationPdu {
             }
 
             expect(data, 0x8E); // Message size, required by the compose form.
-            int size = readLongInteger(data);
+            int size = (int) readLongInteger(data, 4);
+            require(size > 0);
             expect(data, 0x88);
             ByteBuffer expiry = readValue(data);
-            expect(expiry, 0x81); // Relative expiry.
-            int expirySeconds = readLongInteger(expiry);
+            int expiryToken = readByte(expiry);
+            require(expiryToken == ABSOLUTE_EXPIRY || expiryToken == RELATIVE_EXPIRY);
+            boolean absolute = expiryToken == ABSOLUTE_EXPIRY;
+            long expiryValue = readLongInteger(expiry, absolute ? 8 : 4);
+            require(expiryValue <= (absolute ? Instant.MAX.getEpochSecond() : Integer.MAX_VALUE));
+            Instant expiresAt = absolute ? Instant.ofEpochSecond(expiryValue) : null;
+            int expirySeconds = absolute ? 0 : (int) expiryValue;
             require(!expiry.hasRemaining());
 
             expect(data, 0x83); // Content location, required by the compose form.
             String location = readString(data, StandardCharsets.US_ASCII);
-            require(!data.hasRemaining() && size > 0
-                    && isValidContentLocation(location));
-            return new Fields(from, subject, location, size, expirySeconds);
+            require(!data.hasRemaining() && isValidContentLocation(location));
+            return new Fields(from, subject, location, size, expirySeconds, expiresAt);
         } catch (BufferUnderflowException | IllegalArgumentException e) {
             return null;
         }
+    }
+
+    public static byte[] createRetrieveConf(String from, String subject, String body) {
+        byte[] text = body.getBytes(StandardCharsets.UTF_8);
+        ByteArrayOutputStream data = new ByteArrayOutputStream();
+        data.write(0x8C); // X-Mms-Message-Type.
+        data.write(0x84); // M-Retrieve.conf.
+        data.write(0x8D); // X-Mms-MMS-Version.
+        data.write(0x91); // MMS 1.1.
+        data.write(0x85); // Date.
+        writeLongInteger(data, System.currentTimeMillis() / 1000);
+        data.write(0x8B); // Message-ID.
+        writeText(data, UUID.randomUUID().toString());
+        data.write(0x99); // X-Mms-Retrieve-Status.
+        data.write(0x80); // Ok.
+        writeFromAndSubject(data, from, subject.getBytes(StandardCharsets.UTF_8));
+
+        data.write(0x84); // Content-Type.
+        data.write(0xA3); // application/vnd.wap.multipart.mixed.
+        data.write(1); // One body part.
+
+        ByteArrayOutputStream headers = new ByteArrayOutputStream();
+        headers.write(3); // Content-Type value length.
+        headers.write(0x83); // text/plain.
+        headers.write(0x81); // Charset parameter.
+        headers.write(0xEA); // UTF-8.
+        headers.write(0x8E); // Part Content-Location.
+        writeText(headers, "body.txt");
+
+        writeUintvar(data, headers.size());
+        writeUintvar(data, text.length);
+        byte[] headerBytes = headers.toByteArray();
+        data.write(headerBytes, 0, headerBytes.length);
+        data.write(text, 0, text.length);
+        return data.toByteArray();
+    }
+
+    private static void writeFromAndSubject(ByteArrayOutputStream data, String from,
+                                            byte[] subjectBytes) {
+        if (!from.isEmpty()) {
+            String address = isPlmnAddress(from) ? from + "/TYPE=PLMN" : from;
+            data.write(0x89); // From.
+            writeValueLength(data, address.length() + 2);
+            data.write(0x80); // Address-present token.
+            writeText(data, address);
+        }
+        if (subjectBytes.length > 0) {
+            data.write(0x96); // Subject.
+            boolean quote = (subjectBytes[0] & 0x80) != 0;
+            int length = subjectBytes.length + (quote ? 3 : 2);
+            writeValueLength(data, length);
+            data.write(0xEA); // UTF-8 charset.
+            if (quote) {
+                data.write(0x7F); // WSP text-string quote.
+            }
+            data.write(subjectBytes, 0, subjectBytes.length);
+            data.write(0);
+        }
+    }
+
+    private static void writeUintvar(ByteArrayOutputStream data, int value) {
+        int shift = 0;
+        while ((value >>> shift) > 0x7F) {
+            shift += 7;
+        }
+        for (; shift > 0; shift -= 7) {
+            data.write((value >>> shift) | 0x80);
+        }
+        data.write(value & 0x7F);
     }
 
     private static ByteBuffer readValue(ByteBuffer data) {
@@ -182,10 +259,10 @@ public final class MmsNotificationPdu {
         return value;
     }
 
-    private static int readLongInteger(ByteBuffer data) {
+    private static long readLongInteger(ByteBuffer data, int maxBytes) {
         int count = readByte(data);
-        require(count >= 1 && count <= 4);
-        int value = 0;
+        require(count >= 1 && count <= maxBytes);
+        long value = 0;
         for (int i = 0; i < count; i++) {
             value = (value << 8) | readByte(data);
         }

@@ -46,63 +46,156 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:labelFor="@id/mms_content_location"
-        android:text="@string/sms_mms_content_location"
+        android:labelFor="@id/mms_content_mode"
+        android:text="@string/sms_mms_content_mode"
         android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
 
-    <EditText
-        android:id="@+id/mms_content_location"
+    <RadioGroup
+        android:id="@+id/mms_content_mode"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:imeOptions="actionNext"
-        android:importantForAutofill="no"
-        android:inputType="textUri"
-        android:singleLine="true"
-        android:text="http://mms.invalid/1"
-        tools:ignore="HardcodedText" />
+        android:layout_marginVertical="4dp"
+        android:checkedButton="@+id/mms_mode_manual"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@id/mms_mode_manual"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="5dp"
+            android:text="@string/sms_mms_manual" />
+
+        <RadioButton
+            android:id="@+id/mms_mode_hosted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sms_mms_hosted" />
+    </RadioGroup>
+
+    <LinearLayout
+        android:id="@+id/mms_manual_fields"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:labelFor="@id/mms_content_location"
+            android:text="@string/sms_mms_content_location"
+            android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+        <EditText
+            android:id="@+id/mms_content_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:imeOptions="actionNext"
+            android:importantForAutofill="no"
+            android:inputType="textUri"
+            android:singleLine="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:labelFor="@id/mms_message_size"
+            android:text="@string/sms_mms_message_size"
+            android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+        <EditText
+            android:id="@+id/mms_message_size"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:singleLine="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:labelFor="@id/mms_expiry_mode"
+            android:text="@string/sms_mms_content_expiry"
+            android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/mms_expiry_mode"
+                android:entries="@array/sms_mms_expiry_modes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:saveEnabled="false"
+                android:spinnerMode="dropdown" />
+
+            <EditText
+                android:id="@+id/mms_expiry_seconds"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:singleLine="true"
+                android:hint="@string/sms_mms_expiry_seconds" />
+
+            <EditText
+                android:id="@+id/mms_expiry_timestamp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:cursorVisible="false"
+                android:focusableInTouchMode="false"
+                android:hint="@string/sms_mms_expiry_timestamp"
+                android:importantForAutofill="no"
+                android:inputType="none"
+                android:maxLines="2"
+                android:saveEnabled="false"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/mms_hosted_fields"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:labelFor="@id/mms_body"
+            android:text="@string/sms_body"
+            android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
+
+        <EditText
+            android:id="@+id/mms_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top|start"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences|textMultiLine"
+            android:minLines="3" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="5dp"
+            android:text="@string/sms_mms_hosted_notice" />
+    </LinearLayout>
 
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:labelFor="@id/mms_message_size"
-        android:text="@string/sms_mms_message_size"
-        android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
-
-    <EditText
-        android:id="@+id/mms_message_size"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:imeOptions="actionDone"
-        android:importantForAutofill="no"
-        android:inputType="number"
-        android:singleLine="true"
-        android:text="1"
-        tools:ignore="HardcodedText" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:labelFor="@id/mms_expiry_seconds"
-        android:text="@string/sms_mms_content_expiry"
-        android:textAppearance="@style/TextAppearance.ProtoSMS.Label" />
-
-    <EditText
-        android:id="@+id/mms_expiry_seconds"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:importantForAutofill="no"
-        android:inputType="number"
-        android:singleLine="true"
-        android:text="0"
-        tools:ignore="HardcodedText" />
-
-    <TextView
-        android:id="@+id/mms_notification_error"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/sms_mms_notification_too_long"
-        android:textAppearance="?android:attr/textAppearanceSmall"
-        android:visibility="gone" />
+        android:layout_marginBottom="5dp"
+        android:text="@string/sms_mms_hosted_carrier_notice" />
 
     <CheckBox
         android:id="@+id/sms_delivery_checkbox"
@@ -111,4 +204,12 @@
         android:text="@string/sms_req_delivery_status"
         android:textAppearance="@style/TextAppearance.ProtoSMS.Label"
         android:textColor="?android:textColorSecondary" />
+
+    <TextView
+        android:id="@+id/mms_notification_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sms_mms_notification_too_long"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:visibility="gone" />
 </merge>

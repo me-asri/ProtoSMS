@@ -6,6 +6,7 @@
     <string name="about_device">Device: %1$s</string>
     <string name="about_version">Version %1$s</string>
     <string name="action_about">About</string>
+    <string name="action_busy">In progress</string>
     <string name="action_clear_history">Clear history</string>
     <string name="action_compose_sms">Compose SMS</string>
     <string name="action_send">Send</string>
@@ -46,8 +47,20 @@
     <string name="sms_details_sent_date"><b>Sent date: </b></string>
     <string name="sms_details_status"><b>Status: </b></string>
     <string name="sms_details_type"><b>Type: </b></string>
+    <string name="sms_mms_content_mode">Content location</string>
+    <string name="sms_mms_manual">Manual</string>
+    <string name="sms_mms_hosted">Hosted</string>
+    <string name="sms_mms_hosted_notice">Sending uploads the MMS content to a <b>public temp.md</b> URL.</string>
+    <string name="sms_mms_hosted_carrier_notice">Most carriers block MMS downloads from external URLs.</string>
+    <string name="sms_mms_upload_failed">Couldn’t upload MMS content to temp.md</string>
+    <string name="sms_mms_cancel_send_title">Cancel sending this MMS?</string>
+    <string name="sms_mms_cancel_send_message">The MMS is still uploading. You can stop sending and return to your draft.</string>
+    <string name="sms_mms_cancel_send">Cancel send</string>
+    <string name="sms_mms_keep_sending">Keep sending</string>
     <string name="sms_mms_content_location">Content URL</string>
-    <string name="sms_mms_content_expiry">Content expiry (seconds)</string>
+    <string name="sms_mms_content_expiry">Content expiry</string>
+    <string name="sms_mms_expiry_seconds">Seconds</string>
+    <string name="sms_mms_expiry_timestamp">Choose date and time</string>
     <string name="sms_mms_content_expiry_invalid">Enter a whole number of seconds, 0 or more</string>
     <string name="sms_mms_message_size">Content size (bytes)</string>
     <string name="sms_mms_from">From</string>
@@ -83,6 +96,12 @@
         <item>Fax</item>
         <item>Email</item>
         <item>Other</item>
+    </string-array>
+
+    <!-- Keep these entries in the same order as the expiry mode constants. -->
+    <string-array name="sms_mms_expiry_modes">
+        <item>After</item>
+        <item>At</item>
     </string-array>
 
     <!-- Entries are indexed by the persisted SentSms.SMS_TYPE_* values. -->
