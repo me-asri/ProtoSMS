@@ -54,7 +54,7 @@
             android:id="@+id/wap_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/hint_optional"
+            android:hint="@string/sms_field_optional"
             android:importantForAutofill="no"
             android:inputType="textCapSentences|textMultiLine"
             tools:ignore="LabelFor" />

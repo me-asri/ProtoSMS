@@ -12,8 +12,8 @@
     <string name="action_send">Send</string>
     <string name="action_resend">Resend</string>
     <string name="addr_select_contact">Select contact</string>
-    <string name="btn_no">No</string>
-    <string name="btn_yes">Yes</string>
+    <string name="dialog_no">No</string>
+    <string name="dialog_yes">Yes</string>
     <string name="error_clear_history_fail">Failed to clear history</string>
     <string name="error_delete_history_entry">Failed to delete history entry</string>
     <string name="error_invalid_address">Invalid address</string>
@@ -47,6 +47,7 @@
     <string name="sms_details_sent_date"><b>Sent date: </b></string>
     <string name="sms_details_status"><b>Status: </b></string>
     <string name="sms_details_type"><b>Type: </b></string>
+    <string name="sms_field_optional">Optional</string>
     <string name="sms_mms_content_mode">Content location</string>
     <string name="sms_mms_manual">Manual</string>
     <string name="sms_mms_hosted">Hosted</string>
@@ -62,7 +63,8 @@
     <string name="sms_mms_expiry_seconds">Seconds</string>
     <string name="sms_mms_expiry_timestamp">Choose date and time</string>
     <string name="sms_mms_content_expiry_invalid">Enter a whole number of seconds, 0 or more</string>
-    <string name="sms_mms_message_size">Content size (bytes)</string>
+    <string name="sms_mms_message_size">Content size</string>
+    <string name="sms_mms_message_size_bytes">Bytes</string>
     <string name="sms_mms_from">From</string>
     <string name="sms_mms_invalid_from">Enter a phone number, email address, or sender ID with up to 11 characters (letters, digits, and spaces)</string>
     <string name="sms_mms_subject">Subject</string>
@@ -84,7 +86,6 @@
     <string name="title_compose">Compose</string>
     <string name="title_missing_perm">Missing permission</string>
     <string name="title_clear_history">Clear history</string>
-    <string name="hint_optional">Optional</string>
 
     <string-array name="sms_wap_kinds">
         <item>Service Indication (SI)</item>

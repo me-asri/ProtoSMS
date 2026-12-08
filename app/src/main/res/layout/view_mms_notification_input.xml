@@ -19,7 +19,7 @@
         android:id="@+id/mms_from"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/hint_optional"
+        android:hint="@string/sms_field_optional"
         android:imeOptions="actionNext"
         android:importantForAutofill="no"
         android:inputType="textEmailAddress"
@@ -37,7 +37,7 @@
         android:id="@+id/mms_subject"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/hint_optional"
+        android:hint="@string/sms_field_optional"
         android:importantForAutofill="no"
         android:inputType="textCapSentences"
         android:singleLine="true"
@@ -107,6 +107,7 @@
             android:id="@+id/mms_message_size"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="@string/sms_mms_message_size_bytes"
             android:imeOptions="actionDone"
             android:importantForAutofill="no"
             android:inputType="number"
@@ -128,9 +129,9 @@
 
             <Spinner
                 android:id="@+id/mms_expiry_mode"
-                android:entries="@array/sms_mms_expiry_modes"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:entries="@array/sms_mms_expiry_modes"
                 android:minHeight="48dp"
                 android:saveEnabled="false"
                 android:spinnerMode="dropdown" />
@@ -138,18 +139,18 @@
             <EditText
                 android:id="@+id/mms_expiry_seconds"
                 android:layout_width="0dp"
-                android:layout_weight="1"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="@string/sms_mms_expiry_seconds"
                 android:importantForAutofill="no"
                 android:inputType="number"
-                android:singleLine="true"
-                android:hint="@string/sms_mms_expiry_seconds" />
+                android:singleLine="true" />
 
             <EditText
                 android:id="@+id/mms_expiry_timestamp"
                 android:layout_width="0dp"
-                android:layout_weight="1"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:cursorVisible="false"
                 android:focusableInTouchMode="false"
                 android:hint="@string/sms_mms_expiry_timestamp"

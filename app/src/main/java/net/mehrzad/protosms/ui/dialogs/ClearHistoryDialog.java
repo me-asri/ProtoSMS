@@ -30,7 +30,7 @@ public class ClearHistoryDialog extends DialogFragment {
         return new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.title_clear_history)
                 .setMessage(R.string.msg_ask_clear_history)
-                .setPositiveButton(R.string.btn_yes, (dialog, which) ->
+                .setPositiveButton(R.string.dialog_yes, (dialog, which) ->
                         sentSmsViewModel.deleteAllSentSms().observe(activity, ev ->
                                 ev.consume(((unused, exc) -> {
                                     if (exc != null) {
@@ -45,7 +45,7 @@ public class ClearHistoryDialog extends DialogFragment {
                                     }
                                 })))
                 )
-                .setNegativeButton(R.string.btn_no, null)
+                .setNegativeButton(R.string.dialog_no, null)
                 .create();
     }
 
