@@ -48,35 +48,51 @@ if (requireReleaseTag) {
     }
 }
 
-val baseVersionName = releaseTag?.removePrefix("v") ?: "0.0.0-dev"
+val versionTag = releaseTag ?: run {
+    val reachableReleaseTags = gitOutput("tag", "--merged", "HEAD")
+        ?.lineSequence()
+        ?.filter { releaseTagPattern.matches(it) }
+        .orEmpty()
+        .map { "--match=$it" }
+        .toList()
+    if (reachableReleaseTags.isEmpty()) {
+        null
+    } else {
+        gitOutput("describe", "--tags", "--abbrev=0", *reachableReleaseTags.toTypedArray())
+    }
+}
+val baseVersionName = versionTag?.removePrefix("v") ?: "0.0.0"
+val developmentVersionSuffix = if (releaseTag == null) "-dev" else ""
 
-val dirtyVersionSuffix = when {
+val versionMetadata = when {
     gitStatus == null -> "+unknown"
-    gitStatus.isEmpty() -> ""
+    gitStatus.isEmpty() && releaseTag != null -> ""
     else -> {
-        val commit = gitOutput("rev-parse", "--short", "HEAD")
-        if (commit.isNullOrEmpty()) "+dirty" else "+$commit.dirty"
+        val commit = gitOutput("rev-parse", "--short", "HEAD")?.takeIf { it.isNotEmpty() }
+        val dirty = "dirty".takeIf { gitStatus.isNotEmpty() }
+        val metadata = listOfNotNull(commit, dirty).joinToString(".")
+        if (metadata.isEmpty()) "+unknown" else "+$metadata"
     }
 }
 
-val gitVersionCode = if (releaseTag == null) {
+val gitVersionCode = if (versionTag == null) {
     1
 } else {
     val (major, minor, patch) = baseVersionName.split(".").map { component ->
         val value = component.toIntOrNull()
         require(value != null && component == value.toString()) {
-            "Invalid version component '$component' in Git tag '$releaseTag'. Use integers without leading zeros."
+            "Invalid version component '$component' in Git tag '$versionTag'. Use integers without leading zeros."
         }
         value
     }
     require(minor in 0..99 && patch in 0..99) {
-        "Minor and patch versions in Git tag '$releaseTag' must be between 0 and 99."
+        "Minor and patch versions in Git tag '$versionTag' must be between 0 and 99."
     }
 
     val code = major.toLong() * 10_000 + minor * 100 + patch
     require(code in 2..2_100_000_000) {
-        "Version code $code from Git tag '$releaseTag' must be between 2 and 2100000000. " +
-                "Version code 1 is reserved for untagged builds."
+        "Version code $code from Git tag '$versionTag' must be between 2 and 2100000000. " +
+                "Version code 1 is reserved for builds without a reachable release tag."
     }
     code.toInt()
 }
@@ -92,7 +108,7 @@ android {
         minSdk = 30
         targetSdk = 37
         versionCode = gitVersionCode
-        versionName = baseVersionName + dirtyVersionSuffix
+        versionName = baseVersionName + developmentVersionSuffix + versionMetadata
     }
 
     buildTypes {
