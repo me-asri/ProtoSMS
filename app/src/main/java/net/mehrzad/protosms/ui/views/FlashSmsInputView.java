@@ -2,6 +2,7 @@ package net.mehrzad.protosms.ui.views;
 
 import android.content.Context;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 
 import androidx.annotation.Nullable;
@@ -64,7 +65,7 @@ public class FlashSmsInputView extends SmsInputView {
         if (mListener != null) {
             GsmSubmitPdu pdu = null;
 
-            if (mBinding.smsAddrEdit.isAddressValid()) {
+            if (mBinding.smsAddrEdit.isAddressValid() && !TextUtils.isEmpty(getSmsBody())) {
                 pdu = GsmSubmitPdu.getSubmitPdu(
                         null,
                         mBinding.smsAddrEdit.getAddress().toString(),

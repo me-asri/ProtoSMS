@@ -2,6 +2,7 @@ package net.mehrzad.protosms.ui.views;
 
 import android.content.Context;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
@@ -80,7 +81,7 @@ public class ReplaceSmsInputView extends SmsInputView {
     public void updatePdu() {
         if (mListener != null) {
             GsmSubmitPdu pdu = null;
-            if (mBinding.smsAddrEdit.isAddressValid()) {
+            if (mBinding.smsAddrEdit.isAddressValid() && !TextUtils.isEmpty(getSmsBody())) {
                 pdu = GsmSubmitPdu.getSubmitPdu(
                         null,
                         mBinding.smsAddrEdit.getAddress().toString(),
