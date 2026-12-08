@@ -47,6 +47,7 @@
     <string name="sms_details_sent_date"><b>Sent date: </b></string>
     <string name="sms_details_status"><b>Status: </b></string>
     <string name="sms_details_type"><b>Type: </b></string>
+    <string name="sms_details_wap_type"><b>Push type: </b></string>
     <string name="sms_field_optional">Optional</string>
     <string name="sms_mms_content_mode">Content location</string>
     <string name="sms_mms_manual">Manual</string>

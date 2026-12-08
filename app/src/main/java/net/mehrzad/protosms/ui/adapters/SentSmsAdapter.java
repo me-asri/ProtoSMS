@@ -16,9 +16,10 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import net.mehrzad.protosms.R;
-import net.mehrzad.protosms.sms.GsmSubmitPdu;
 import net.mehrzad.protosms.data.entities.SentSms;
 import net.mehrzad.protosms.databinding.ItemSentSmsBinding;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.WapPushPdu;
 import net.mehrzad.protosms.utils.UiUtils;
 
 import java.time.format.DateTimeFormatter;
@@ -273,6 +274,16 @@ public class SentSmsAdapter extends ListAdapter<SentSms, SentSmsAdapter.ViewHold
                         .append(context.getText(R.string.sms_details_replace_idx))
                         .append(Integer.toString(
                                 protocol - GsmSubmitPdu.MESSAGE_PROTOCOL_REPLACE_SM_TYPE_1 + 1));
+            }
+            if (sms.type == SentSms.SMS_TYPE_WAP_PUSH && sms.pdu != null) {
+                WapPushPdu.Fields push = WapPushPdu.decode(sms.pdu);
+                if (push != null) {
+                    String[] pushKinds = context.getResources()
+                            .getStringArray(R.array.sms_wap_kinds);
+                    details.append('\n');
+                    details.append(context.getText(R.string.sms_details_wap_type));
+                    details.append(pushKinds[push.serviceIndication ? 0 : 1]);
+                }
             }
             details.append('\n')
                     .append(context.getText(R.string.sms_details_dest))
