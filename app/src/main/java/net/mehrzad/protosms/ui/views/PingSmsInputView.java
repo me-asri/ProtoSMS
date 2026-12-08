@@ -2,31 +2,36 @@ package net.mehrzad.protosms.ui.views;
 
 import android.content.Context;
 import android.text.Editable;
-import android.util.AttributeSet;
 import android.view.LayoutInflater;
-import android.widget.CompoundButton;
 
 import androidx.annotation.Nullable;
 
-import net.mehrzad.protosms.core.GsmSubmitPdu;
 import net.mehrzad.protosms.databinding.ViewPingSmsInputBinding;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
 
 public class PingSmsInputView extends SmsInputView {
-    private ViewPingSmsInputBinding mBinding;
+    private final ViewPingSmsInputBinding mBinding;
 
     public PingSmsInputView(Context context) {
         super(context);
-        init(context);
-    }
+        setOrientation(VERTICAL);
 
-    public PingSmsInputView(Context context, @Nullable AttributeSet attrs) {
-        super(context, attrs);
-        init(context);
-    }
+        mBinding = ViewPingSmsInputBinding.inflate(LayoutInflater.from(context), this);
 
-    public PingSmsInputView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
-        init(context);
+        mBinding.smsAddrEdit.setListener(new SmsAddressEditView.Listener() {
+            @Override
+            public void onPickContact() {
+                if (mListener != null) {
+                    mListener.onPickContact();
+                }
+            }
+
+            @Override
+            public void onAddressUpdated(@Nullable Editable address, boolean isValid) {
+                updatePdu();
+            }
+        });
+        mBinding.smsDeliveryCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> updatePdu());
     }
 
     @Override
@@ -37,15 +42,6 @@ public class PingSmsInputView extends SmsInputView {
     @Override
     public CharSequence getSmsAddress() {
         return mBinding.smsAddrEdit.getAddress();
-    }
-
-    public void init(Context context) {
-        setOrientation(VERTICAL);
-
-        mBinding = ViewPingSmsInputBinding.inflate(LayoutInflater.from(context), this);
-
-        mBinding.smsAddrEdit.setListener(mAddrListener);
-        mBinding.smsDeliveryCheckbox.setOnCheckedChangeListener(mOnDeliveryChecked);
     }
 
     private void updatePdu() {
@@ -67,21 +63,4 @@ public class PingSmsInputView extends SmsInputView {
             mListener.onPduUpdated(pdu);
         }
     }
-
-    private final SmsAddressEditView.Listener mAddrListener = new SmsAddressEditView.Listener() {
-        @Override
-        public void onPickContact() {
-            if (mListener != null) {
-                mListener.onPickContact();
-            }
-        }
-
-        @Override
-        public void onAddressUpdated(@Nullable Editable address, boolean isValid) {
-            updatePdu();
-        }
-    };
-
-    private final CompoundButton.OnCheckedChangeListener mOnDeliveryChecked
-            = (buttonView, isChecked) -> updatePdu();
 }

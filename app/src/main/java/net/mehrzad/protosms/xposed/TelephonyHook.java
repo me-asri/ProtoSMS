@@ -17,7 +17,7 @@ import android.telephony.SubscriptionManager;
 import androidx.annotation.Keep;
 
 import net.mehrzad.protosms.BuildConfig;
-import net.mehrzad.protosms.core.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
 import net.mehrzad.protosms.services.ITelephonyController;
 import net.mehrzad.protosms.services.ITelephonyService;
 import net.mehrzad.protosms.services.TelephonyService;

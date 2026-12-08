@@ -1,4 +1,4 @@
-package net.mehrzad.protosms.core;
+package net.mehrzad.protosms.sms;
 
 import android.annotation.SuppressLint;
 import android.os.Parcel;

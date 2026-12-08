@@ -9,8 +9,8 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import net.mehrzad.protosms.R;
-import net.mehrzad.protosms.core.GsmSubmitPdu;
-import net.mehrzad.protosms.core.MmsNotificationPdu;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.MmsNotificationPdu;
 import net.mehrzad.protosms.databinding.ViewMmsNotificationInputBinding;
 
 public class MmsNotificationInputView extends SmsInputView {

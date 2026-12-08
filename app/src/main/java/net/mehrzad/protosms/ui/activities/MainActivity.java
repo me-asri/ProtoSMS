@@ -124,7 +124,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 mTelephonyService.unregisterCallback(mTelephonyServiceCallback);
             } catch (RemoteException e) {
-                Log.w(TAG, "onStop: failed to unregister telephony callback:", e);
+                Log.w(TAG, "onDestroy: failed to unregister telephony callback:", e);
             }
         }
         unbindService(mServiceConnection);

@@ -12,7 +12,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import net.mehrzad.protosms.R;
-import net.mehrzad.protosms.core.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

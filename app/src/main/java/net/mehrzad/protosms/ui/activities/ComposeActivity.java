@@ -40,7 +40,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
 import net.mehrzad.protosms.R;
-import net.mehrzad.protosms.core.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
 import net.mehrzad.protosms.data.entities.SentSms;
 import net.mehrzad.protosms.databinding.ActivityComposeBinding;
 import net.mehrzad.protosms.services.ITelephonyController;
@@ -50,7 +50,6 @@ import net.mehrzad.protosms.services.TelephonyService;
 import net.mehrzad.protosms.ui.adapters.SimSlotAdapter;
 import net.mehrzad.protosms.ui.adapters.SmsTypeAdapter;
 import net.mehrzad.protosms.ui.dialogs.MissingPermissionDialog;
-import net.mehrzad.protosms.ui.viewmodels.SentSmsViewModel;
 import net.mehrzad.protosms.ui.viewmodels.SmsInputViewModel;
 import net.mehrzad.protosms.ui.views.FlashSmsInputView;
 import net.mehrzad.protosms.ui.views.MmsNotificationInputView;
@@ -78,7 +77,6 @@ public class ComposeActivity extends AppCompatActivity
 
     private ActivityComposeBinding mBinding;
     private SmsInputViewModel mSmsInputViewModel;
-    private SentSmsViewModel mSentSmsViewModel;
 
     private SubscriptionManager mSubscriptionManager;
     private SimSlotAdapter mSimSlotAdapter;
@@ -114,8 +112,7 @@ public class ComposeActivity extends AppCompatActivity
         ViewModelProvider viewModelProvider = new ViewModelProvider(this);
         mSmsInputViewModel = viewModelProvider.get(SmsInputViewModel.class);
         mSmsInputViewModel.setSelectedSubscription(null);
-        mSentSmsViewModel = viewModelProvider.get(SentSmsViewModel.class);
-        mSentSmsViewModel.getSendResult().observe(this, event -> event.consume((error, unused) -> {
+        mSmsInputViewModel.getSendResult().observe(this, event -> event.consume((error, unused) -> {
             invalidateOptionsMenu();
             if (error != null) {
                 Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
@@ -255,23 +252,14 @@ public class ComposeActivity extends AppCompatActivity
     }
 
     private boolean canSendSms() {
-        return mTelephonyController != null && !mSentSmsViewModel.isSendInProgress()
-                && mSmsInputViewModel.getSelectedSubscription().getValue() != null
-                && mSmsInputViewModel.getCurrentPdu().getValue() != null;
+        return mTelephonyController != null && mSmsInputViewModel.canSendSms();
     }
 
     private void sendSms() {
         if (!canSendSms()) {
             return;
         }
-        SubscriptionInfo subscription = Objects.requireNonNull(
-                mSmsInputViewModel.getSelectedSubscription().getValue());
-        SentSms sentSms = new SentSms();
-        sentSms.type = mSmsInputViewModel.getSelectedSmsType();
-        sentSms.pdu = mSmsInputViewModel.getCurrentPdu().getValue();
-        sentSms.simSlotIndex = subscription.getSimSlotIndex();
-
-        mSentSmsViewModel.sendSms(sentSms, subscription.getSubscriptionId(), mTelephonyController);
+        mSmsInputViewModel.sendSms(mTelephonyController);
         invalidateOptionsMenu();
     }
 

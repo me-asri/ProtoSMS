@@ -1,12 +1,11 @@
 package net.mehrzad.protosms.ui.views;
 
 import android.content.Context;
-import android.util.AttributeSet;
 import android.widget.LinearLayout;
 
 import androidx.annotation.Nullable;
 
-import net.mehrzad.protosms.core.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
 
 public abstract class SmsInputView extends LinearLayout {
     @Nullable
@@ -14,14 +13,6 @@ public abstract class SmsInputView extends LinearLayout {
 
     public SmsInputView(Context context) {
         super(context);
-    }
-
-    public SmsInputView(Context context, @Nullable AttributeSet attrs) {
-        super(context, attrs);
-    }
-
-    public SmsInputView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
     }
 
     public void setListener(@Nullable Listener listener) {

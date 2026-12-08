@@ -6,6 +6,7 @@ import androidx.room.Room;
 
 import net.mehrzad.protosms.data.AppDatabase;
 import net.mehrzad.protosms.data.repository.SentSmsRepository;
+import net.mehrzad.protosms.sms.SmsSender;
 
 public class AppContainer {
     private final Context mContext;
@@ -13,6 +14,7 @@ public class AppContainer {
 
     private AppDatabase mAppDatabase;
     private SentSmsRepository mSentSmsRepository;
+    private SmsSender mSmsSender;
 
     public AppContainer(Context context, AppExecutors executors) {
         mContext = context;
@@ -34,5 +36,12 @@ public class AppContainer {
                     mAppExecutors.diskIo);
         }
         return mSentSmsRepository;
+    }
+
+    public synchronized SmsSender getSmsSender() {
+        if (mSmsSender == null) {
+            mSmsSender = new SmsSender(mContext, getSentSmsRepository(), mAppExecutors.diskIo);
+        }
+        return mSmsSender;
     }
 }

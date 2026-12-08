@@ -11,8 +11,8 @@ import android.widget.ArrayAdapter;
 import androidx.annotation.Nullable;
 
 import net.mehrzad.protosms.R;
-import net.mehrzad.protosms.core.GsmSubmitPdu;
-import net.mehrzad.protosms.core.WapPushPdu;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.WapPushPdu;
 import net.mehrzad.protosms.databinding.ViewWapPushInputBinding;
 
 public class WapPushInputView extends SmsInputView {

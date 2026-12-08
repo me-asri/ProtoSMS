@@ -2,7 +2,6 @@ package net.mehrzad.protosms.ui.views;
 
 import android.content.Context;
 import android.text.Editable;
-import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
@@ -11,22 +10,14 @@ import android.widget.ArrayAdapter;
 import androidx.annotation.Nullable;
 
 import net.mehrzad.protosms.R;
-import net.mehrzad.protosms.core.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
 import net.mehrzad.protosms.databinding.ViewMwiSmsInputBinding;
 
 public class MwiSmsInputView extends SmsInputView {
     private final ViewMwiSmsInputBinding mBinding;
 
     public MwiSmsInputView(Context context) {
-        this(context, null);
-    }
-
-    public MwiSmsInputView(Context context, @Nullable AttributeSet attrs) {
-        this(context, attrs, 0);
-    }
-
-    public MwiSmsInputView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
+        super(context);
         setOrientation(VERTICAL);
         mBinding = ViewMwiSmsInputBinding.inflate(LayoutInflater.from(context), this);
 

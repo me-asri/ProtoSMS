@@ -3,7 +3,7 @@ package net.mehrzad.protosms.data;
 import androidx.annotation.Nullable;
 import androidx.room.TypeConverter;
 
-import net.mehrzad.protosms.core.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;

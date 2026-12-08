@@ -2,36 +2,55 @@ package net.mehrzad.protosms.ui.views;
 
 import android.content.Context;
 import android.text.Editable;
-import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.CompoundButton;
 
 import androidx.annotation.Nullable;
 
-import net.mehrzad.protosms.core.GsmSubmitPdu;
 import net.mehrzad.protosms.databinding.ViewReplaceSmsInputBinding;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
 import net.mehrzad.protosms.ui.adapters.IntRangeAdapter;
 
 import org.jetbrains.annotations.NotNull;
 
 public class ReplaceSmsInputView extends SmsInputView {
-    private ViewReplaceSmsInputBinding mBinding;
+    private final ViewReplaceSmsInputBinding mBinding;
 
     public ReplaceSmsInputView(Context context) {
         super(context);
-        init(context);
-    }
+        setOrientation(VERTICAL);
 
-    public ReplaceSmsInputView(Context context, @Nullable AttributeSet attrs) {
-        super(context, attrs);
-        init(context);
-    }
+        mBinding = ViewReplaceSmsInputBinding.inflate(LayoutInflater.from(context), this);
 
-    public ReplaceSmsInputView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
-        init(context);
+        mBinding.smsAddrEdit.setListener(new SmsAddressEditView.Listener() {
+            @Override
+            public void onPickContact() {
+                if (mListener != null) {
+                    mListener.onPickContact();
+                }
+            }
+
+            @Override
+            public void onAddressUpdated(@NotNull Editable address, boolean isValid) {
+                updatePdu();
+            }
+        });
+        mBinding.smsBodyEdit.setListener(s -> updatePdu());
+
+        mBinding.smsReplaceIdxSpinner.setAdapter(new IntRangeAdapter(
+                mBinding.smsReplaceIdxSpinner.getContext(), 1, 8));
+        mBinding.smsReplaceIdxSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                updatePdu();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        mBinding.smsDeliveryCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> updatePdu());
     }
 
     @Override
@@ -57,21 +76,6 @@ public class ReplaceSmsInputView extends SmsInputView {
         super.applySharedDraft(address, body);
     }
 
-    public void init(Context context) {
-        setOrientation(VERTICAL);
-
-        mBinding = ViewReplaceSmsInputBinding.inflate(LayoutInflater.from(context), this);
-
-        mBinding.smsAddrEdit.setListener(mAddrListener);
-        mBinding.smsBodyEdit.setListener(mBodyListener);
-
-        mBinding.smsReplaceIdxSpinner.setAdapter(new IntRangeAdapter(
-                mBinding.smsReplaceIdxSpinner.getContext(), 1, 8));
-        mBinding.smsReplaceIdxSpinner.setOnItemSelectedListener(mOnIndexSelected);
-
-        mBinding.smsDeliveryCheckbox.setOnCheckedChangeListener(mOnDeliveryChecked);
-    }
-
     public void updatePdu() {
         if (mListener != null) {
             GsmSubmitPdu pdu = null;
@@ -92,33 +96,4 @@ public class ReplaceSmsInputView extends SmsInputView {
         }
     }
 
-    private final SmsBodyEditView.Listener mBodyListener = s -> updatePdu();
-
-    private final SmsAddressEditView.Listener mAddrListener = new SmsAddressEditView.Listener() {
-        @Override
-        public void onPickContact() {
-            if (mListener != null) {
-                mListener.onPickContact();
-            }
-        }
-
-        @Override
-        public void onAddressUpdated(@NotNull Editable address, boolean isValid) {
-            updatePdu();
-        }
-    };
-
-    private final AdapterView.OnItemSelectedListener mOnIndexSelected
-            = new AdapterView.OnItemSelectedListener() {
-        @Override
-        public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-            updatePdu();
-        }
-
-        @Override
-        public void onNothingSelected(AdapterView<?> parent) {}
-    };
-
-    private final CompoundButton.OnCheckedChangeListener mOnDeliveryChecked
-            = (buttonView, isChecked) -> updatePdu();
 }

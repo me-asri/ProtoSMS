@@ -13,7 +13,7 @@ import androidx.annotation.Nullable;
 
 import net.mehrzad.protosms.App;
 import net.mehrzad.protosms.BuildConfig;
-import net.mehrzad.protosms.core.GsmStatusReport;
+import net.mehrzad.protosms.sms.GsmStatusReport;
 import net.mehrzad.protosms.data.entities.SentSms;
 import net.mehrzad.protosms.data.repository.SentSmsRepository;
 

@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import net.mehrzad.protosms.R;
-import net.mehrzad.protosms.core.GsmSubmitPdu;
+import net.mehrzad.protosms.sms.GsmSubmitPdu;
 import net.mehrzad.protosms.data.entities.SentSms;
 import net.mehrzad.protosms.databinding.ItemSentSmsBinding;
 import net.mehrzad.protosms.utils.UiUtils;

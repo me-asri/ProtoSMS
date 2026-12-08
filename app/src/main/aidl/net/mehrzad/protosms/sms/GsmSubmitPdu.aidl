@@ -1,4 +1,4 @@
 // GsmSubmitPdu.aidl
-package net.mehrzad.protosms.core;
+package net.mehrzad.protosms.sms;
 
 parcelable GsmSubmitPdu;
