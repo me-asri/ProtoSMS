@@ -46,9 +46,6 @@ public class MmsNotificationInputView extends SmsInputView {
                 updatePdu();
             }
         };
-        mBinding.mmsExpirySeconds.setText("0");
-        mBinding.mmsContentLocation.setText("http://mms.invalid/1");
-        mBinding.mmsMessageSize.setText("1");
         mBinding.mmsExpirySeconds.addTextChangedListener(watcher);
         mBinding.mmsFrom.addTextChangedListener(watcher);
         mBinding.mmsSubject.addTextChangedListener(watcher);

@@ -265,7 +265,7 @@ public class ComposeActivity extends AppCompatActivity
 
     private void saveSharedDraft() {
         mSmsInputViewModel.saveSharedDraft(mCurrentSmsInputView.getSmsAddress(),
-                mCurrentSmsInputView.getSmsBody());
+                mCurrentSmsInputView.getSmsBody(), mCurrentSmsInputView.getRequestDeliveryStatus());
     }
 
     private void setSmsInput(int smsType) {
@@ -273,9 +273,10 @@ public class ComposeActivity extends AppCompatActivity
             saveSharedDraft();
             SparseArray<Parcelable> draft = new SparseArray<>();
             mCurrentSmsInputView.saveHierarchyState(draft);
-            // Address and body continue to use the shared draft in the ViewModel.
+            // Shared fields are restored from the ViewModel.
             draft.remove(R.id.addr_edit);
             draft.remove(R.id.body_edit);
+            draft.remove(R.id.sms_delivery_checkbox);
             mFormDrafts.putSparseParcelableArray(
                     Integer.toString(mSmsInputViewModel.getSelectedSmsType()), draft);
             mCurrentSmsInputView.setListener(null);
@@ -331,7 +332,7 @@ public class ComposeActivity extends AppCompatActivity
             mFormDrafts.remove(draftKey);
         }
         mCurrentSmsInputView.applySharedDraft(mSmsInputViewModel.getDraftAddress(),
-                mSmsInputViewModel.getDraftBody());
+                mSmsInputViewModel.getDraftBody(), mSmsInputViewModel.getDraftRequestDeliveryStatus());
     }
 
     private void addOnSubscriptionChangedListener() {

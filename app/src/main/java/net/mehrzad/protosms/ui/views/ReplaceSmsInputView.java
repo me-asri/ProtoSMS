@@ -69,11 +69,12 @@ public class ReplaceSmsInputView extends SmsInputView {
     }
 
     @Override
-    public void applySharedDraft(@Nullable String address, @Nullable String body) {
+    public void applySharedDraft(@Nullable String address, @Nullable String body,
+                                 @Nullable Boolean requestDeliveryStatus) {
         if (body != null) {
             mBinding.smsBodyEdit.setBody(body);
         }
-        super.applySharedDraft(address, body);
+        super.applySharedDraft(address, body, requestDeliveryStatus);
     }
 
     public void updatePdu() {

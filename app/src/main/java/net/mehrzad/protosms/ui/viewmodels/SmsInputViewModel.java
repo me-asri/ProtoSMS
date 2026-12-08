@@ -7,6 +7,7 @@ import android.telephony.SubscriptionInfo;
 
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -24,6 +25,7 @@ import net.mehrzad.protosms.utils.ConsumableEvent;
 public class SmsInputViewModel extends AndroidViewModel {
     private static final String DRAFT_ADDRESS = "draft_address";
     private static final String DRAFT_BODY = "draft_body";
+    private static final String DRAFT_REQUEST_DELIVERY_STATUS = "draft_request_delivery_status";
 
     private final SavedStateHandle mSavedState;
     private @SentSms.SmsType int mSelectedSmsType = SentSms.SMS_TYPE_FLASH;
@@ -76,12 +78,16 @@ public class SmsInputViewModel extends AndroidViewModel {
                 }));
     }
 
-    public void saveSharedDraft(CharSequence address, CharSequence body) {
+    public void saveSharedDraft(CharSequence address, CharSequence body,
+                                @Nullable Boolean requestDeliveryStatus) {
         if (address != null) {
             mSavedState.set(DRAFT_ADDRESS, address.toString());
         }
         if (body != null) {
             mSavedState.set(DRAFT_BODY, body.toString());
+        }
+        if (requestDeliveryStatus != null) {
+            mSavedState.set(DRAFT_REQUEST_DELIVERY_STATUS, requestDeliveryStatus);
         }
     }
 
@@ -91,6 +97,11 @@ public class SmsInputViewModel extends AndroidViewModel {
 
     public String getDraftBody() {
         return mSavedState.get(DRAFT_BODY);
+    }
+
+    @Nullable
+    public Boolean getDraftRequestDeliveryStatus() {
+        return mSavedState.get(DRAFT_REQUEST_DELIVERY_STATUS);
     }
 
     public void setSelectedSmsType(@SentSms.SmsType int type) {

@@ -72,7 +72,6 @@
         android:id="@+id/sms_delivery_checkbox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:checked="true"
         android:text="@string/sms_req_delivery_status"
         android:textAppearance="@style/TextAppearance.ProtoSMS.Label"
         android:textColor="?android:textColorSecondary" />
